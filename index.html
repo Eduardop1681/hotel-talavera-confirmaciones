@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Generador Confirmación Hotel Talavera</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+  .container { max-width: 700px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+  label { display: block; margin-top: 15px; font-weight: bold; }
+  input[type="text"], input[type="date"], input[type="number"] { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
+  button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #1e2a54; color: white; border: none; border-radius: 5px;}
+  button:hover { background-color: #3b4c8a; }
+  #preview { margin-top: 30px; white-space: pre-wrap; border: 1px solid #ccc; padding: 15px; background: #fff; }
+  .logo { display: block; margin: 0 auto 20px auto; max-width: 300px; }
+  #descargarBtn, #whatsappBtn { display: none; }
+  /* Contenedor invisible para imagen WhatsApp */
+  #whatsappImageContainer {
+    width: 600px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    color: black;
+    padding: 20px;
+    background: white;
+    border: 1px solid black;
+    box-sizing: border-box;
+    position: fixed;
+    top: -9999px;
+    left: -9999px;
+  }
+  #whatsappImageContainer h1, #whatsappImageContainer h2, #whatsappImageContainer strong {
+    font-weight: bold;
+  }
+  #whatsappImageContainer .red {
+    color: red;
+    font-weight: bold;
+  }
+  #whatsappImageContainer ul {
+    list-style-type: disc;
+    padding-left: 20px;
+    margin-bottom: 20px;
+  }
+  #whatsappImageContainer ul li {
+    margin: 10px 0;
+  }
+  #whatsappImageContainer p {
+    margin: 8px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+    <!-- Logo Hotel Talavera base64 -->
+    <img id="logo" alt="Logo Talavera" class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZgAAABkCAYAAABXx8npAAAACXBIWXMAAAsTAAALEwEAmpwYAAADI0lEQVR4nO3dMU7DMBSA0VxQvj/R6jpUMQ17CE6JKmvhyAk+5FlqQFRN5MakJ9A7cPHiMcMBEVZGlFLvajEGTvfn3PQF8ISNAIBANAAEA0AAQDQAAgDwA8A1tPSL5zAAE0HRa/C0viIHQNjoAklw7UFZXpvgFd9R0+AvVA4219UPW50D9T7vTvGFLsKhwDchwDhzjHhRgTDyiDDCWDDAWDDAWDDAWDDAWDDAWDDArDu97l30OT+KcGD+w7Na5e5uujB1lznG0cY4/kdujB14bPnrEG0ZO1xpPBO06Zfg15p/YWAAEA0AAQDQAAgDwA0DQAJuV5StQ6dB0JaBQAQtydMlnXYP+kEqP0wDQAAgDwA0DQAJuV5TciY5hL7zxqQhAbP6ntpPkBuFR8FFSwF3vOP702kAcUuwLQYlIB8EVcFPVEG0On8xZ8ok0Df+Xqt7SSAcEryccSUAX13dNXK+U/3QA6pFALNs1MlHtwr8y0tAAEA0AAQDQAAgDwA8BviABfSQAMQEBA0AAQDQAAgBDX9zAI9ziMgAAAABJRU5ErkJggg==" />
+
+    <h2>Generador Confirmación Hotel Talavera</h2>
+
+    <label for="nombre">Nombre(s):</label>
+    <input type="text" id="nombre" placeholder="Emmanuel" required />
+
+    <label for="apellido">Primer Apellido:</label>
+    <input type="text" id="apellido" placeholder="Fuentes" required />
+
+    <label for="fecha_llegada">Fecha de llegada:</label>
+    <input type="date" id="fecha_llegada" required />
+
+    <label for="fecha_salida">Fecha de salida:</label>
+    <input type="date" id="fecha_salida" required />
+
+    <label for="habitacion">Tipo de habitación:</label>
+    <input type="text" id="habitacion" placeholder="Suite Doble Queen Size" required />
+
+    <label for="precio_noche">Precio por noche (ej. 1318.00):</label>
+    <input type="number" id="precio_noche" step="0.01" required />
+
+    <button id="generarBtn">Generar Confirmación</button>
+
+    <pre id="preview" style="display:none;"></pre>
+    <button id="descargarBtn">Descargar como PDF</button>
+    <button id="whatsappBtn">Enviar imagen vía WhatsApp</button>
+</div>
+
+<!-- Contenedor invisible para la imagen WhatsApp -->
+<div id="whatsappImageContainer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script>
+  const logoSrc = document.getElementById("logo").src;
+  const preview = document.getElementById("preview");
+  const generarBtn = document.getElementById("generarBtn");
+  const descargarBtn = document.getElementById("descargarBtn");
+  const whatsappBtn = document.getElementById("whatsappBtn");
+  const whatsappImageContainer = document.getElementById("whatsappImageContainer");
+
+  function formatFecha(fechaStr) {
+    const f = new Date(fechaStr + 'T00:00:00');
+    const dia = String(f.getDate()).padStart(2, "0");
+    const mes = String(f.getMonth() + 1).padStart(2, "0");
+    const anio = f.getFullYear();
+    return `${dia}/${mes}/${anio}`;
+  }
+
+  function validarCampos() {
+    const nombre = document.getElementById("nombre").value.trim();
+    const apellido = document.getElementById("apellido").value.trim();
+    const fechaLlegada = document.getElementById("fecha_llegada").value;
+    const fechaSalida = document.getElementById("fecha_salida").value;
+    const habitacion = document.getElementById("habitacion").value.trim();
+    const precioNoche = parseFloat(document.getElementById("precio_noche").value);
+    if (!nombre || !apellido || !fechaLlegada || !fechaSalida || !habitacion || isNaN(precioNoche)) {
+      alert("Por favor completa todos los campos correctamente.");
+      return null;
+    }
+    if (new Date(fechaSalida) <= new Date(fechaLlegada)) {
+      alert("La fecha de salida debe ser posterior a la fecha de llegada.");
+      return null;
+    }
+    return { nombre, apellido, fechaLlegada, fechaSalida, habitacion, precioNoche };
+  }
+
+  function generarTextoConfirmacion(data) {
+    const añoActual = new Date().getFullYear();
+    const diaLlegada = new Date(data.fechaLlegada + 'T00:00:00').getDate();
+    const numReserva = `${data.apellido.toUpperCase()}${String(diaLlegada).padStart(2,"0")}${añoActual}`;
+    const diasNoches = (new Date(data.fechaSalida) - new Date(data.fechaLlegada)) / (1000 * 60 * 60 * 24);
+    const precioTotal = (data.precioNoche * diasNoches).toFixed(2);
+
+    return {
+      numReserva,
+      diasNoches,
+      precioTotal,
+      textoPlano: `ESTIMADO HUÉSPED, para Hotel Talavera le es grato confirmar su reservación con los siguientes datos:
+Número de reservación: ${numReserva}
+
+Huésped: ${data.nombre.toUpperCase()} ${data.apellido.toUpperCase()} CORTEZ
+
+Fecha de llegada: ${formatFecha(data.fechaLlegada)} check in: 15:00
+Fecha de salida: ${formatFecha(data.fechaSalida)} check out: 13:00
+
+• TIPO DE HABITACION: ${data.habitacion.toUpperCase()}
+
+• PRECIO DE 1 HABITACION POR 1 NOCHE: $${data.precioNoche.toLocaleString("es-MX",{minimumFractionDigits:2})}
+
+• COSTO POR 1 HABITACION POR ${diasNoches} NOCHES: $${Number(precioTotal).toLocaleString("es-MX",{minimumFractionDigits:2})}
+
+• DESAYUNO CONTINENTAL INCLUIDO: (CAFÉ, PAN Y FRUTA)
+
+POLÍTICAS DE RESERVACIÓN. Le proporcionamos el número de cuenta bancaria para realizar el depósito correspondiente a la primera noche de su hospedaje 5 días previos a su llegada, en caso de TRANSFERENCIA favor de capturar como referencia su NÚMERO DE RESERVA y enviar el comprobante a hoteltalaveratez@gmail.com o vía WhatsApp al número 231-145-6385 favor de considerar la fecha límite que se le indique para realizar su pago a fin de garantizar su reservación.
+
+BANORTE
+HOTEL TALAVERA SA DE CV
+CUENTA: 1170363243
+CLABE: 072672011703632434
+
+POLÍTICAS DE CANCELACIÓN. Para cancelar una reservación favor de considerar 72 horas previas a la fecha de llegada, de lo contrario no hay reembolso.
+
+¿Requiere FACTURA?
+De ser así por favor envíe vía WhatsApp al número 231-145-6385 su CONSTANCIA DE SITUACIÓN FISCAL.
+
+Hotel Talavera agradece su preferencia, ¡Esperamos que disfrute su estancia!
+Aviso de Privacidad: De acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares...`
+    };
+  }
+
+  generarBtn.addEventListener("click", () => {
+    const datos = validarCampos();
+    if (!datos) return;
+    const result = generarTextoConfirmacion(datos);
+    preview.textContent = result.textoPlano;
+    preview.style.display = "block";
+    descargarBtn.style.display = "inline-block";
+    whatsappBtn.style.display = "inline-block";
+    whatsappImageContainer.innerHTML = ''; // limpiar contenedor oculto para actualizar
+    generarHTMLWhatsApp(datos, result.numReserva, result.diasNoches, result.precioTotal);
+  });
+
+  // Generar HTML formateado para capturar imagen WhatsApp
+  function generarHTMLWhatsApp(datos, numReserva, diasNoches, precioTotal) {
+    whatsappImageContainer.innerHTML = `
+      <div style="text-align:center;">
+        <img src="${logoSrc}" alt="Logo Talavera" style="width:80px; margin-bottom:10px;" />
+      </div>
+      <p><strong>ESTIMADO HUÉSPED</strong>, para Hotel Talavera le es grato confirmar su reservación con los siguientes datos:</p>
+      <p><strong>Número de reservación:</strong> ${numReserva}</p>
+      <p><strong>Huésped:</strong> ${datos.nombre.toUpperCase()} ${datos.apellido.toUpperCase()} CORTEZ</p>
+      <p><strong>Fecha de llegada:</strong> <strong>${formatFecha(datos.fechaLlegada)}</strong> Check in: 15:00</p>
+      <p><strong>Fecha de salida:</strong> <strong>${formatFecha(datos.fechaSalida)}</strong> Check out: 13:00</p>
+      <ul>
+        <li><strong>TIPO DE HABITACION:</strong> ${datos.habitacion.toUpperCase()}</li>
+        <li><strong>PRECIO DE 1 HABITACION POR 1 NOCHE:</strong> $${datos.precioNoche.toLocaleString("es-MX",{minimumFractionDigits:2})}</li>
+        <li><strong>COSTO POR 1 HABITACION POR ${diasNoches} NOCHES:</strong> $${Number(precioTotal).toLocaleString("es-MX",{minimumFractionDigits:2})}</li>
+        <li><strong>DESAYUNO CONTINENTAL INCLUIDO:</strong> <span class="red">(CAFÉ, PAN Y FRUTA)</span></li>
+      </ul>
+      <p><strong>POLÍTICAS DE RESERVACIÓN.</strong> Le proporcionamos el número de cuenta bancaria para realizar el depósito correspondiente a la primera noche de su hospedaje 5 días previos a su llegada, en caso de <strong>TRANSFERENCIA</strong> favor de capturar como referencia su <strong>NÚMERO DE RESERVA</strong> y enviar el comprobante a hoteltalaveratez@gmail.com o vía WhatsApp al número 231-145-6385 favor de considerar la fecha límite que se le indique para realizar su pago a fin de garantizar su reservación.</p>
+      <p style="text-align:center; font-weight:bold;">
+        BANORTE<br>
+        HOTEL TALAVERA SA DE CV<br>
+        CUENTA: 1170363243<br>
+        CLABE: 072672011703632434
+      </p>
+      <p><strong>POLÍTICAS DE CANCELACIÓN.</strong> Para cancelar una reservación favor de considerar <strong class="red">72</strong> horas previas a la fecha de llegada, de lo contrario no hay reembolso.</p>
+      <p><strong>¿Requiere FACTURA?</strong><br>De ser así por favor envíe vía WhatsApp al número 231-145-6385 su CONSTANCIA DE SITUACIÓN FISCAL.</p>
+      <p>Hotel Talavera agradece su preferencia, ¡Esperamos que disfrute su estancia!<br>
+      Aviso de Privacidad: De acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, en los artículos 3,
