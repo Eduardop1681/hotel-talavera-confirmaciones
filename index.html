@@ -1,100 +1,51 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Generador Confirmación Hotel Talavera</title>
-<style>
-  body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
-  .container { max-width: 700px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
-  label { display: block; margin-top: 15px; font-weight: bold; }
-  input[type="text"], input[type="date"], input[type="number"] { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
-  button { margin-top: 20px; padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #1e2a54; color: white; border: none; border-radius: 5px;}
-  button:hover { background-color: #3b4c8a; }
-  #preview { margin-top: 30px; white-space: pre-wrap; border: 1px solid #ccc; padding: 15px; background: #fff; }
-  .logo { display: block; margin: 0 auto 20px auto; max-width: 300px; }
-  #descargarBtn, #whatsappBtn { display: none; }
-  /* Contenedor invisible para imagen WhatsApp */
-  #whatsappImageContainer {
-    width: 600px;
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    color: black;
-    padding: 20px;
-    background: white;
-    border: 1px solid black;
-    box-sizing: border-box;
-    position: fixed;
-    top: -9999px;
-    left: -9999px;
-  }
-  #whatsappImageContainer h1, #whatsappImageContainer h2, #whatsappImageContainer strong {
-    font-weight: bold;
-  }
-  #whatsappImageContainer .red {
-    color: red;
-    font-weight: bold;
-  }
-  #whatsappImageContainer ul {
-    list-style-type: disc;
-    padding-left: 20px;
-    margin-bottom: 20px;
-  }
-  #whatsappImageContainer ul li {
-    margin: 10px 0;
-  }
-  #whatsappImageContainer p {
-    margin: 8px 0;
-  }
-</style>
-</head>
-<body>
-<div class="container">
-    <!-- Logo Hotel Talavera base64 -->
-    <img id="logo" alt="Logo Talavera" class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZgAAABkCAYAAABXx8npAAAACXBIWXMAAAsTAAALEwEAmpwYAAADI0lEQVR4nO3dMU7DMBSA0VxQvj/R6jpUMQ17CE6JKmvhyAk+5FlqQFRN5MakJ9A7cPHiMcMBEVZGlFLvajEGTvfn3PQF8ISNAIBANAAEA0AAQDQAAgDwA8A1tPSL5zAAE0HRa/C0viIHQNjoAklw7UFZXpvgFd9R0+AvVA4219UPW50D9T7vTvGFLsKhwDchwDhzjHhRgTDyiDDCWDDAWDDAWDDAWDDAWDDAWDDArDu97l30OT+KcGD+w7Na5e5uujB1lznG0cY4/kdujB14bPnrEG0ZO1xpPBO06Zfg15p/YWAAEA0AAQDQAAgDwA0DQAJuV5StQ6dB0JaBQAQtydMlnXYP+kEqP0wDQAAgDwA0DQAJuV5TciY5hL7zxqQhAbP6ntpPkBuFR8FFSwF3vOP702kAcUuwLQYlIB8EVcFPVEG0On8xZ8ok0Df+Xqt7SSAcEryccSUAX13dNXK+U/3QA6pFALNs1MlHtwr8y0tAAEA0AAQDQAAgDwA8BviABfSQAMQEBA0AAQDQAAgBDX9zAI9ziMgAAAABJRU5ErkJggg==" />
-
-    <h2>Generador Confirmación Hotel Talavera</h2>
-
-    <label for="nombre">Nombre(s):</label>
-    <input type="text" id="nombre" placeholder="Emmanuel" required />
-
-    <label for="apellido">Primer Apellido:</label>
-    <input type="text" id="apellido" placeholder="Fuentes" required />
-
-    <label for="fecha_llegada">Fecha de llegada:</label>
-    <input type="date" id="fecha_llegada" required />
-
-    <label for="fecha_salida">Fecha de salida:</label>
-    <input type="date" id="fecha_salida" required />
-
-    <label for="habitacion">Tipo de habitación:</label>
-    <input type="text" id="habitacion" placeholder="Suite Doble Queen Size" required />
-
-    <label for="precio_noche">Precio por noche (ej. 1318.00):</label>
-    <input type="number" id="precio_noche" step="0.01" required />
-
-    <button id="generarBtn">Generar Confirmación</button>
-
-    <pre id="preview" style="display:none;"></pre>
-    <button id="descargarBtn">Descargar como PDF</button>
-    <button id="whatsappBtn">Enviar imagen vía WhatsApp</button>
-</div>
-
-<!-- Contenedor invisible para la imagen WhatsApp -->
-<div id="whatsappImageContainer"></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
 <script>
-  const logoSrc = document.getElementById("logo").src;
+/* Requiere:
+   - html2canvas (https://html2canvas.hertzen.com/dist/html2canvas.min.js)
+   - jsPDF (https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js)
+   Asegúrate de tener esos <script> cargados en el HTML antes de este script.
+*/
+
+(function () {
+  // Elementos del DOM (compatibiliza con diferentes versiones del HTML)
+  const logoEl = document.getElementById("logo");
+  const logoSrc = logoEl ? logoEl.src : "";
   const preview = document.getElementById("preview");
   const generarBtn = document.getElementById("generarBtn");
   const descargarBtn = document.getElementById("descargarBtn");
   const whatsappBtn = document.getElementById("whatsappBtn");
+  // Existen dos variantes: pdfContent (en la versión larga) o whatsappImageContainer (en la otra).
+  let pdfContent = document.getElementById("pdfContent");
   const whatsappImageContainer = document.getElementById("whatsappImageContainer");
+  const loading = document.getElementById("loading");
+
+  // Si no existe pdfContent, crearlo y mantenerlo oculto para generación de PDF
+  if (!pdfContent) {
+    pdfContent = document.createElement("div");
+    pdfContent.id = "pdfContent";
+    pdfContent.style.position = "absolute";
+    pdfContent.style.left = "-99999px";
+    pdfContent.style.top = "-99999px";
+    pdfContent.style.width = "800px";
+    pdfContent.style.background = "white";
+    pdfContent.style.padding = "40px";
+    pdfContent.style.boxSizing = "border-box";
+    document.body.appendChild(pdfContent);
+  }
+
+  // Uso de un contenedor para WhatsApp (si no existe, reutilizar el pdfContent)
+  const waContainer = whatsappImageContainer || pdfContent;
+
+  function showLoading(on) {
+    if (loading) {
+      loading.classList.toggle("active", !!on);
+    }
+    if (generarBtn) generarBtn.disabled = !!on;
+    if (descargarBtn) descargarBtn.disabled = !!on;
+    if (whatsappBtn) whatsappBtn.disabled = !!on;
+  }
 
   function formatFecha(fechaStr) {
-    const f = new Date(fechaStr + 'T00:00:00');
+    const f = new Date(fechaStr + "T00:00:00");
     const dia = String(f.getDate()).padStart(2, "0");
     const mes = String(f.getMonth() + 1).padStart(2, "0");
     const anio = f.getFullYear();
@@ -102,104 +53,373 @@
   }
 
   function validarCampos() {
-    const nombre = document.getElementById("nombre").value.trim();
-    const apellido = document.getElementById("apellido").value.trim();
-    const fechaLlegada = document.getElementById("fecha_llegada").value;
-    const fechaSalida = document.getElementById("fecha_salida").value;
-    const habitacion = document.getElementById("habitacion").value.trim();
-    const precioNoche = parseFloat(document.getElementById("precio_noche").value);
+    const nombre = (document.getElementById("nombre") || {}).value?.trim() || "";
+    const apellido = (document.getElementById("apellido") || {}).value?.trim() || "";
+    const fechaLlegada = (document.getElementById("fecha_llegada") || {}).value || "";
+    const fechaSalida = (document.getElementById("fecha_salida") || {}).value || "";
+    const habitacion = (document.getElementById("habitacion") || {}).value?.trim() || "";
+    const precioNocheRaw = (document.getElementById("precio_noche") || {}).value;
+    const precioNoche = precioNocheRaw !== undefined && precioNocheRaw !== "" ? parseFloat(precioNocheRaw) : NaN;
+
     if (!nombre || !apellido || !fechaLlegada || !fechaSalida || !habitacion || isNaN(precioNoche)) {
-      alert("Por favor completa todos los campos correctamente.");
+      alert("⚠️ Por favor completa todos los campos correctamente.");
       return null;
     }
-    if (new Date(fechaSalida) <= new Date(fechaLlegada)) {
-      alert("La fecha de salida debe ser posterior a la fecha de llegada.");
+
+    const llegada = new Date(fechaLlegada + "T00:00:00");
+    const salida = new Date(fechaSalida + "T00:00:00");
+    if (salida <= llegada) {
+      alert("⚠️ La fecha de salida debe ser posterior a la fecha de llegada.");
       return null;
     }
-    return { nombre, apellido, fechaLlegada, fechaSalida, habitacion, precioNoche };
+
+    // calcular noches en entero (sin problemas por horas)
+    const msPorDia = 24 * 60 * 60 * 1000;
+    const diasNoches = Math.round((salida - llegada) / msPorDia); // debería ser entero
+    if (diasNoches <= 0) {
+      alert("⚠️ Las fechas proporcionadas no generan noches válidas.");
+      return null;
+    }
+
+    return { nombre, apellido, fechaLlegada, fechaSalida, habitacion, precioNoche, diasNoches };
   }
 
-  function generarTextoConfirmacion(data) {
+  function generarDatosConfirmacion(d) {
     const añoActual = new Date().getFullYear();
-    const diaLlegada = new Date(data.fechaLlegada + 'T00:00:00').getDate();
-    const numReserva = `${data.apellido.toUpperCase()}${String(diaLlegada).padStart(2,"0")}${añoActual}`;
-    const diasNoches = (new Date(data.fechaSalida) - new Date(data.fechaLlegada)) / (1000 * 60 * 60 * 24);
-    const precioTotal = (data.precioNoche * diasNoches).toFixed(2);
+    const diaLlegada = new Date(d.fechaLlegada + "T00:00:00").getDate();
+    const numReserva = `${d.apellido.toUpperCase()}${String(diaLlegada).padStart(2, "0")}${añoActual}`;
+    const diasNoches = d.diasNoches;
+    const precioTotal = (d.precioNoche * diasNoches);
+    return { numReserva, diasNoches, precioTotal };
+  }
 
-    return {
-      numReserva,
-      diasNoches,
-      precioTotal,
-      textoPlano: `ESTIMADO HUÉSPED, para Hotel Talavera le es grato confirmar su reservación con los siguientes datos:
-Número de reservación: ${numReserva}
+  function generarTextoPlano(datos, meta) {
+    // datos: objeto validado; meta: { numReserva, diasNoches, precioTotal }
+    return `ESTIMADO HUÉSPED, para Hotel Talavera le es grato confirmar su reservación con los siguientes datos:
 
-Huésped: ${data.nombre.toUpperCase()} ${data.apellido.toUpperCase()} CORTEZ
+Número de reservación: ${meta.numReserva}
 
-Fecha de llegada: ${formatFecha(data.fechaLlegada)} check in: 15:00
-Fecha de salida: ${formatFecha(data.fechaSalida)} check out: 13:00
+Huésped: ${datos.nombre.toUpperCase()} ${datos.apellido.toUpperCase()}
 
-• TIPO DE HABITACION: ${data.habitacion.toUpperCase()}
+Fecha de llegada: ${formatFecha(datos.fechaLlegada)} - Check in: 15:00
+Fecha de salida: ${formatFecha(datos.fechaSalida)} - Check out: 13:00
 
-• PRECIO DE 1 HABITACION POR 1 NOCHE: $${data.precioNoche.toLocaleString("es-MX",{minimumFractionDigits:2})}
+• TIPO DE HABITACIÓN: ${datos.habitacion.toUpperCase()}
 
-• COSTO POR 1 HABITACION POR ${diasNoches} NOCHES: $${Number(precioTotal).toLocaleString("es-MX",{minimumFractionDigits:2})}
+• PRECIO DE 1 HABITACIÓN POR 1 NOCHE: $${datos.precioNoche.toLocaleString("es-MX",{minimumFractionDigits:2})} MXN
+
+• COSTO POR 1 HABITACIÓN POR ${meta.diasNoches} NOCHE(S): $${meta.precioTotal.toLocaleString("es-MX",{minimumFractionDigits:2})} MXN
 
 • DESAYUNO CONTINENTAL INCLUIDO: (CAFÉ, PAN Y FRUTA)
 
-POLÍTICAS DE RESERVACIÓN. Le proporcionamos el número de cuenta bancaria para realizar el depósito correspondiente a la primera noche de su hospedaje 5 días previos a su llegada, en caso de TRANSFERENCIA favor de capturar como referencia su NÚMERO DE RESERVA y enviar el comprobante a hoteltalaveratez@gmail.com o vía WhatsApp al número 231-145-6385 favor de considerar la fecha límite que se le indique para realizar su pago a fin de garantizar su reservación.
+═══════════════════════════════════════════════════
 
-BANORTE
-HOTEL TALAVERA SA DE CV
-CUENTA: 1170363243
-CLABE: 072672011703632434
+POLÍTICAS DE RESERVACIÓN
 
-POLÍTICAS DE CANCELACIÓN. Para cancelar una reservación favor de considerar 72 horas previas a la fecha de llegada, de lo contrario no hay reembolso.
+Le proporcionamos el número de cuenta bancaria para realizar el depósito correspondiente a la primera noche de su hospedaje 5 días previos a su llegada.
 
-¿Requiere FACTURA?
+En caso de TRANSFERENCIA favor de capturar como referencia su NÚMERO DE RESERVA y enviar el comprobante a:
+📧 hoteltalaveratez@gmail.com
+📱 WhatsApp: 231-145-6385
+
+DATOS BANCARIOS:
+🏦 BANORTE
+   HOTEL TALAVERA SA DE CV
+   CUENTA: 1170363243
+   CLABE: 072672011703632434
+
+═══════════════════════════════════════════════════
+
+POLÍTICAS DE CANCELACIÓN
+
+Para cancelar una reservación favor de considerar 72 HORAS previas a la fecha de llegada, de lo contrario NO HAY REEMBOLSO.
+
+═══════════════════════════════════════════════════
+
+¿REQUIERE FACTURA?
+
 De ser así por favor envíe vía WhatsApp al número 231-145-6385 su CONSTANCIA DE SITUACIÓN FISCAL.
 
-Hotel Talavera agradece su preferencia, ¡Esperamos que disfrute su estancia!
-Aviso de Privacidad: De acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares...`
-    };
+═══════════════════════════════════════════════════
+
+Hotel Talavera agradece su preferencia.
+¡Esperamos que disfrute su estancia!
+
+Aviso de Privacidad: De acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, sus datos serán tratados de forma confidencial.`;
   }
 
-  generarBtn.addEventListener("click", () => {
-    const datos = validarCampos();
-    if (!datos) return;
-    const result = generarTextoConfirmacion(datos);
-    preview.textContent = result.textoPlano;
-    preview.style.display = "block";
-    descargarBtn.style.display = "inline-block";
-    whatsappBtn.style.display = "inline-block";
-    whatsappImageContainer.innerHTML = ''; // limpiar contenedor oculto para actualizar
-    generarHTMLWhatsApp(datos, result.numReserva, result.diasNoches, result.precioTotal);
-  });
+  function generarHTMLParaPDF(datos, meta) {
+    // Formato simple y limpio para PDF. Mantener estilos inline para consistencia en html2canvas/jspdf.
+    const precioNocheFmt = datos.precioNoche.toLocaleString("es-MX", { minimumFractionDigits: 2 });
+    const precioTotalFmt = meta.precioTotal.toLocaleString("es-MX", { minimumFractionDigits: 2 });
 
-  // Generar HTML formateado para capturar imagen WhatsApp
-  function generarHTMLWhatsApp(datos, numReserva, diasNoches, precioTotal) {
-    whatsappImageContainer.innerHTML = `
-      <div style="text-align:center;">
-        <img src="${logoSrc}" alt="Logo Talavera" style="width:80px; margin-bottom:10px;" />
+    return `
+      <div style="font-family: Arial, sans-serif; color:#1e2a54; width:100%;">
+        <div style="text-align:center; margin-bottom:18px;">
+          ${logoSrc ? `<img src="${logoSrc}" alt="Logo Hotel Talavera" style="width:180px; height:auto; display:block; margin:0 auto 10px;" />` : ''}
+          <h1 style="font-size:20px; margin:0 0 10px;">Confirmación de Reservación - Hotel Talavera</h1>
+        </div>
+
+        <p style="font-size:13px; margin:6px 0;"><strong>Número de reservación:</strong> ${meta.numReserva}</p>
+        <p style="font-size:13px; margin:6px 0;"><strong>Huésped:</strong> ${datos.nombre.toUpperCase()} ${datos.apellido.toUpperCase()}</p>
+        <p style="font-size:13px; margin:6px 0;"><strong>Fecha de llegada:</strong> ${formatFecha(datos.fechaLlegada)} &nbsp; <strong>Check in:</strong> 15:00</p>
+        <p style="font-size:13px; margin:6px 0;"><strong>Fecha de salida:</strong> ${formatFecha(datos.fechaSalida)} &nbsp; <strong>Check out:</strong> 13:00</p>
+
+        <hr style="border:none; border-top:2px solid #eee; margin:12px 0;" />
+
+        <p style="font-size:13px; margin:6px 0;"><strong>Tipo de habitación:</strong> ${datos.habitacion}</p>
+        <p style="font-size:13px; margin:6px 0;"><strong>Precio por noche:</strong> $${precioNocheFmt} MXN</p>
+        <p style="font-size:13px; margin:6px 0;"><strong>Noches:</strong> ${meta.diasNoches}</p>
+        <p style="font-size:13px; margin:6px 0;"><strong>Precio total:</strong> $${precioTotalFmt} MXN</p>
+
+        <div style="background:#fff3cd; border-left:4px solid #1e2a54; padding:10px; margin:12px 0; font-size:13px;">
+          <strong>Desayuno continental incluido:</strong> (CAFÉ, PAN Y FRUTA)
+        </div>
+
+        <h3 style="font-size:14px; color:#1e2a54; margin-bottom:6px;">Políticas de Reservación</h3>
+        <p style="font-size:12px; line-height:1.4;">Le proporcionamos el número de cuenta bancaria para realizar el depósito correspondiente a la primera noche de su hospedaje 5 días previos a su llegada. En caso de TRANSFERENCIA favor de capturar como referencia su NÚMERO DE RESERVA y enviar el comprobante a: <strong>hoteltalaveratez@gmail.com</strong> o WhatsApp: <strong>231-145-6385</strong></p>
+
+        <p style="text-align:center; font-weight:bold; margin:12px 0; font-size:13px;">
+          BANORTE<br/>
+          HOTEL TALAVERA SA DE CV<br/>
+          CUENTA: 1170363243<br/>
+          CLABE: 072672011703632434
+        </p>
+
+        <h3 style="font-size:14px; color:#1e2a54; margin-bottom:6px;">Políticas de Cancelación</h3>
+        <p style="font-size:12px; line-height:1.4;">Para cancelar una reservación favor de considerar <strong>72 HORAS</strong> previas a la fecha de llegada, de lo contrario NO HAY REEMBOLSO.</p>
+
+        <h3 style="font-size:14px; color:#1e2a54; margin-bottom:6px;">¿Requiere factura?</h3>
+        <p style="font-size:12px; line-height:1.4;">De ser así por favor envíe vía WhatsApp al número <strong>231-145-6385</strong> su CONSTANCIA DE SITUACIÓN FISCAL.</p>
+
+        <hr style="border:none; border-top:1px solid #eee; margin:14px 0;" />
+        <p style="font-size:11px; color:#666;">Aviso de Privacidad: De acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, sus datos serán tratados de forma confidencial.</p>
+
       </div>
-      <p><strong>ESTIMADO HUÉSPED</strong>, para Hotel Talavera le es grato confirmar su reservación con los siguientes datos:</p>
-      <p><strong>Número de reservación:</strong> ${numReserva}</p>
-      <p><strong>Huésped:</strong> ${datos.nombre.toUpperCase()} ${datos.apellido.toUpperCase()} CORTEZ</p>
-      <p><strong>Fecha de llegada:</strong> <strong>${formatFecha(datos.fechaLlegada)}</strong> Check in: 15:00</p>
-      <p><strong>Fecha de salida:</strong> <strong>${formatFecha(datos.fechaSalida)}</strong> Check out: 13:00</p>
-      <ul>
-        <li><strong>TIPO DE HABITACION:</strong> ${datos.habitacion.toUpperCase()}</li>
-        <li><strong>PRECIO DE 1 HABITACION POR 1 NOCHE:</strong> $${datos.precioNoche.toLocaleString("es-MX",{minimumFractionDigits:2})}</li>
-        <li><strong>COSTO POR 1 HABITACION POR ${diasNoches} NOCHES:</strong> $${Number(precioTotal).toLocaleString("es-MX",{minimumFractionDigits:2})}</li>
-        <li><strong>DESAYUNO CONTINENTAL INCLUIDO:</strong> <span class="red">(CAFÉ, PAN Y FRUTA)</span></li>
-      </ul>
-      <p><strong>POLÍTICAS DE RESERVACIÓN.</strong> Le proporcionamos el número de cuenta bancaria para realizar el depósito correspondiente a la primera noche de su hospedaje 5 días previos a su llegada, en caso de <strong>TRANSFERENCIA</strong> favor de capturar como referencia su <strong>NÚMERO DE RESERVA</strong> y enviar el comprobante a hoteltalaveratez@gmail.com o vía WhatsApp al número 231-145-6385 favor de considerar la fecha límite que se le indique para realizar su pago a fin de garantizar su reservación.</p>
-      <p style="text-align:center; font-weight:bold;">
-        BANORTE<br>
-        HOTEL TALAVERA SA DE CV<br>
-        CUENTA: 1170363243<br>
-        CLABE: 072672011703632434
-      </p>
-      <p><strong>POLÍTICAS DE CANCELACIÓN.</strong> Para cancelar una reservación favor de considerar <strong class="red">72</strong> horas previas a la fecha de llegada, de lo contrario no hay reembolso.</p>
-      <p><strong>¿Requiere FACTURA?</strong><br>De ser así por favor envíe vía WhatsApp al número 231-145-6385 su CONSTANCIA DE SITUACIÓN FISCAL.</p>
-      <p>Hotel Talavera agradece su preferencia, ¡Esperamos que disfrute su estancia!<br>
-      Aviso de Privacidad: De acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares, en los artículos 3,
+    `;
+  }
+
+  async function captureElementAsImage(element, scale = 2) {
+    // html2canvas con mejor resolución usando scale
+    const opts = {
+      scale: scale,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: "#ffffff"
+    };
+    const canvas = await html2canvas(element, opts);
+    return canvas;
+  }
+
+  function downloadBlob(blob, filename) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    }, 1000);
+  }
+
+  async function generarPDFyDescargar(htmlString, filename = "confirmacion_reserva.pdf") {
+    try {
+      // llenar contenedor oculto
+      pdfContent.innerHTML = htmlString;
+      // capturar con escala alta para buena resolución (2 o 3)
+      const scale = 2; // ajustar si se desea mayor resolución
+      const canvas = await captureElementAsImage(pdfContent, scale);
+
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+
+      // Crear PDF con jsPDF
+      const { jsPDF } = window.jspdf;
+      // Usar tamaño A4 (pt)
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "pt",
+        format: "a4"
+      });
+
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+
+      // Calcular dimensiones de la imagen en puntos (pt)
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      const imgRenderWidth = imgWidth * ratio;
+      const imgRenderHeight = imgHeight * ratio;
+
+      // Si la imagen cabe en una sola página:
+      if (imgRenderHeight <= pdfHeight) {
+        pdf.addImage(imgData, "JPEG", (pdfWidth - imgRenderWidth) / 2, 20, imgRenderWidth, imgRenderHeight, undefined, "FAST");
+      } else {
+        // Si excede una página, dividir en varias páginas
+        let remainingHeight = imgHeight;
+        let position = 0;
+        const pageRatio = imgWidth / pdfWidth; // escala entre px y pt para la altura por página
+        const sliceHeightPx = Math.floor(pdfHeight / ratio);
+
+        while (remainingHeight > 0) {
+          const canvasPage = document.createElement("canvas");
+          canvasPage.width = imgWidth;
+          canvasPage.height = Math.min(sliceHeightPx, remainingHeight);
+          const ctx = canvasPage.getContext("2d");
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, canvasPage.width, canvasPage.height);
+          ctx.drawImage(canvas, 0, position, imgWidth, canvasPage.height, 0, 0, imgWidth, canvasPage.height);
+
+          const imgPageData = canvasPage.toDataURL("image/jpeg", 0.95);
+          const renderHeightPage = canvasPage.height * ratio;
+          if (position > 0) pdf.addPage();
+          pdf.addImage(imgPageData, "JPEG", (pdfWidth - imgRenderWidth) / 2, 20, imgRenderWidth, renderHeightPage, undefined, "FAST");
+
+          position += canvasPage.height;
+          remainingHeight -= canvasPage.height;
+        }
+      }
+
+      // Generar blob y descargar
+      const pdfBlob = pdf.output("blob");
+      downloadBlob(pdfBlob, filename);
+
+      return true;
+    } catch (err) {
+      console.error("Error generando PDF:", err);
+      alert("Ocurrió un error al generar el PDF. Revisa la consola para más detalles.");
+      return false;
+    }
+  }
+
+  async function generarImagenParaWhatsApp(htmlString) {
+    // Usar waContainer: si existe whatsappImageContainer, llenarlo; si no, crear temporal desde htmlString
+    const tempDiv = document.createElement("div");
+    tempDiv.style.position = "absolute";
+    tempDiv.style.left = "-99999px";
+    tempDiv.style.top = "-99999px";
+    tempDiv.style.width = "800px";
+    tempDiv.style.background = "white";
+    tempDiv.style.padding = "20px";
+    tempDiv.style.boxSizing = "border-box";
+    tempDiv.innerHTML = htmlString;
+    document.body.appendChild(tempDiv);
+
+    try {
+      const scale = 2.5; // mayor escala para imagen más nítida
+      const canvas = await captureElementAsImage(tempDiv, scale);
+      // Convertir a blob
+      const dataURL = canvas.toDataURL("image/jpeg", 0.95);
+      const blob = await (await fetch(dataURL)).blob();
+      return { blob, dataURL };
+    } catch (err) {
+      console.error("Error generando imagen WhatsApp:", err);
+      return null;
+    } finally {
+      tempDiv.remove();
+    }
+  }
+
+  // Controlador principal: Generar vista previa y preparar containers
+  if (generarBtn) {
+    generarBtn.addEventListener("click", async () => {
+      const datos = validarCampos();
+      if (!datos) return;
+
+      const meta = generarDatosConfirmacion(datos);
+      const textoPlano = generarTextoPlano(datos, meta);
+      if (preview) {
+        preview.textContent = textoPlano;
+        preview.style.display = "block";
+      }
+
+      // Habilitar botones y preparar contenido oculto
+      const htmlPDF = generarHTMLParaPDF(datos, meta);
+      pdfContent.innerHTML = htmlPDF;
+
+      if (descargarBtn) descargarBtn.style.display = "inline-block";
+      if (whatsappBtn) whatsappBtn.style.display = "inline-block";
+
+      // Guardar datos en dataset para que los handlers de descarga/wa puedan reutilizarlos
+      if (descargarBtn) descargarBtn.dataset.html = htmlPDF;
+      if (whatsappBtn) whatsappBtn.dataset.html = htmlPDF;
+    });
+  }
+
+  // Descargar PDF
+  if (descargarBtn) {
+    descargarBtn.addEventListener("click", async () => {
+      const html = descargarBtn.dataset.html;
+      if (!html) {
+        alert("Primero genera la confirmación.");
+        return;
+      }
+      try {
+        showLoading(true);
+        await generarPDFyDescargar(html, "confirmacion_hotel_talavera.pdf");
+      } finally {
+        showLoading(false);
+      }
+    });
+  }
+
+  // Compartir por WhatsApp (intenta Web Share API con archivo; si no, abre wa.me con texto)
+  if (whatsappBtn) {
+    whatsappBtn.addEventListener("click", async () => {
+      const html = whatsappBtn.dataset.html;
+      if (!html) {
+        alert("Primero genera la confirmación.");
+        return;
+      }
+      showLoading(true);
+      try {
+        // Generar imagen de alta calidad para compartir
+        const res = await generarImagenParaWhatsApp(html);
+        if (!res) {
+          alert("No se pudo generar la imagen para compartir.");
+          return;
+        }
+
+        const msgText = "Confirmación de reservación - Hotel Talavera\nPor favor adjunto comprobante / confirmar por este chat.";
+        // Intentar Web Share API (archivos) - funciona en Android/Chrome y navegadores compatibles
+        const file = new File([res.blob], "confirmacion_talavera.jpg", { type: res.blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              text: msgText
+            });
+            return;
+          } catch (err) {
+            // si falla, continuamos a fallback
+            console.warn("Web Share falló:", err);
+          }
+        }
+
+        // Fallback: abrir WhatsApp Web con texto (no se puede adjuntar imagen automáticamente)
+        const encoded = encodeURIComponent(`${msgText}\nNúmero de reserva: ${
+          (function () {
+            // intentar extraer número de reserva del HTML
+            const m = html.match(/Número de reservación:?\s*<\/strong>\s*([^<\n\r]+)/i) || html.match(/Número de reservación:?\s*([A-Z0-9]+)/i);
+            return m ? m[1].trim() : "";
+          })()
+        }`);
+        const waUrl = `https://wa.me/?text=${encoded}`;
+        window.open(waUrl, "_blank");
+        alert("Se abrió WhatsApp Web para enviar el texto. Adjunta la imagen generada manualmente si lo deseas.");
+      } catch (err) {
+        console.error(err);
+        alert("Ocurrió un error al intentar compartir por WhatsApp.");
+      } finally {
+        showLoading(false);
+      }
+    });
+  }
+
+  // Seguridad: ocultar botones si no existen o si no soporta funciones
+  if (descargarBtn && descargarBtn.style.display === "none") descargarBtn.style.display = "none";
+  if (whatsappBtn && whatsappBtn.style.display === "none") whatsappBtn.style.display = "none";
+
+})();
+</script>
